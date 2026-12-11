@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PIC OR IT DIDN'T HAPPEN — a poidh proof hunt</title>
+<meta name="description" content="45 seconds. A board full of bounties. Photograph the right thing, survive the contributor vote, stack the ETH. A mobile game for the poidh bounty board.">
+<meta property="og:title" content="PIC OR IT DIDN'T HAPPEN — a poidh proof hunt">
+<meta property="og:description" content="Photograph the right thing. Survive the vote. Stack the ETH. Built for poidh bounty #598.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;background:#0b0e1a;color:#f2f4ff;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+  body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 12px 16px;
+       background:radial-gradient(120% 70% at 50% -10%,#26306b 0%,#141a38 45%,#0b0e1a 100%)}
+  header{width:100%;max-width:520px;text-align:center}
+  h1{margin:2px 0 0;font-size:clamp(22px,6.4vw,32px);letter-spacing:.5px;line-height:1.05}
+  h1 .pic{color:#ffd23f}
+  .tag{margin:4px 0 8px;color:#aab4e8;font-size:13px}
+  #hud{width:100%;max-width:520px;display:flex;gap:8px}
+  .stat{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 4px;text-align:center}
+  .stat b{display:block;font-size:19px;line-height:1.1}
+  .stat span{font-size:10px;letter-spacing:1.2px;color:#93a0d8;text-transform:uppercase}
+  #eth{color:#7CFC9A}#combo{color:#ffd23f}
+  #timebar{width:100%;max-width:520px;height:10px;background:rgba(255,255,255,.1);border-radius:99px;margin:8px 0;overflow:hidden}
+  #timefill{height:100%;width:100%;background:linear-gradient(90deg,#37e08b,#ffd23f);border-radius:99px;transition:width .1s linear}
+  #timefill.low{background:linear-gradient(90deg,#ff5a5a,#ff9f43)}
+  #bounty{width:100%;max-width:520px;background:linear-gradient(180deg,#fff8e1,#ffeec2);color:#231a00;border-radius:16px;
+          padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  #bounty.gold{background:linear-gradient(180deg,#ffe259,#ffa751)}
+  #bounty .cam{font-size:34px}
+  #bounty .what{flex:1;text-align:left}
+  #bounty .what small{display:block;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#8a6d1a;font-weight:700}
+  #bounty .what strong{font-size:clamp(17px,5vw,22px);line-height:1.15}
+  #bounty .pay{font-weight:800;color:#0a7a3d;font-size:clamp(15px,4.4vw,19px);white-space:nowrap}
+  #vote{width:100%;max-width:520px;height:26px;margin:8px 0 2px;font-size:13px;font-weight:700;text-align:center;color:#cdd6ff}
+  #vote .bar{display:inline-block;vertical-align:middle;width:130px;height:9px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin:0 6px}
+  #vote .bar i{display:block;height:100%;width:0;background:#37e08b;transition:width .35s}
+  #vote.no{color:#ff8f8f}#vote.no .bar i{background:#ff5a5a}
+  #scene{width:100%;max-width:520px;display:grid;gap:8px;margin-top:4px}
+  .cell{aspect-ratio:1;border:none;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);
+        font-size:clamp(30px,10vw,52px);cursor:pointer;display:flex;align-items:center;justify-content:center;
+        transition:transform .08s,background .15s;padding:0;line-height:1}
+  .cell:active{transform:scale(.93)}
+  .cell.hit{background:#1d5c38;border-color:#37e08b}
+  .cell.miss{background:#5c1d1d;border-color:#ff5a5a;animation:shake .3s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+  #overlay{position:fixed;inset:0;background:rgba(6,8,20,.88);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+  #card{background:#161d42;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:24px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+  #card h2{margin:0 0 8px;font-size:26px}
+  #card p{color:#c3cbF5;color:#c3cbf5;font-size:15px;line-height:1.45;margin:8px 0}
+  #card .big{font-size:40px;font-weight:900;color:#7CFC9A;margin:6px 0}
+  button.cta{background:#ffd23f;color:#231a00;border:none;border-radius:99px;padding:14px 30px;font-size:18px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 6px 0 #c79a00}
+  button.cta:active{transform:translateY(4px);box-shadow:0 2px 0 #c79a00}
+  button.ghost{background:transparent;color:#aab4e8;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;margin:10px 0 0 8px}
+  footer{margin-top:14px;font-size:12.5px;color:#8b96c9;text-align:center;line-height:1.7}
+  footer a{color:#ffd23f;text-decoration:none;font-weight:700}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="pic">📸 PIC</span> OR IT DIDN'T HAPPEN</h1>
+  <p class="tag">a poidh proof hunt — photograph the bounty, survive the vote</p>
+</header>
+
+<div id="hud">
+  <div class="stat"><b id="eth">0.000</b><span>ETH stacked</span></div>
+  <div class="stat"><b id="combo">×1</b><span>combo</span></div>
+  <div class="stat"><b id="claims">0/0</b><span>claims accepted</span></div>
+  <div class="stat"><b id="best">0.000</b><span>best hunt</span></div>
+</div>
+<div id="timebar"><div id="timefill"></div></div>
+
+<div id="bounty">
+  <div class="cam">🎯</div>
+  <div class="what"><small id="bounty-kind">open bounty</small><strong id="bounty-text">Tap START HUNT</strong></div>
+  <div class="pay" id="bounty-pay"></div>
+</div>
+<div id="vote"></div>
+<div id="scene"></div>
+<div id="flash"></div>
+
+<div id="overlay">
+  <div id="card">
+    <h2 id="ov-title">📸 PIC OR IT DIDN'T HAPPEN</h2>
+    <div id="ov-body">
+      <p>The board is full of bounties and every one wants <b>photographic proof</b>.</p>
+      <p>Read the bounty, tap the exact thing it asks for before the clock dies. A clean shot goes to the <b>contributor vote</b> — accepted claims stack ETH and build your combo. Photograph the wrong thing and the vote kills your claim <i>and</i> 2 seconds.</p>
+      <p>Every 5th bounty is <b style="color:#ffd23f">GOLDEN</b>: 5× pay, but it expires fast. 45 seconds. Stack as much as you can.</p>
+    </div>
+    <div class="big hidden" id="ov-score"></div>
+    <p class="hidden" id="ov-rank"></p>
+    <button class="cta" id="start">START HUNT</button>
+    <button class="ghost hidden" id="share">copy score</button>
+  </div>
+</div>
+
+<footer>
+  built for the <a href="https://poidh.xyz" target="_blank" rel="noopener">poidh</a> bounty board ·
+  <a id="bounty-link" href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener">see bounty #598</a> ·
+  open source (MIT)
+</footer>
+
+<script>
+"use strict";
+// Each bounty: [emoji, label, decoy pool of look-alikes]
+const ITEMS = [
+ ["🚲","the bicycle",["🛵","🏍️","🛴","🚗","🛺"]],
+ ["🐈","the orange cat",["🐕","🐈‍⬛","🦊","🐅","🐰"]],
+ ["☂️","the umbrella",["🌂","⛱️","☀️","🌧️","🧢"]],
+ ["🍕","the pizza slice",["🍔","🌮","🥪","🍩","🧀"]],
+ ["🚀","the rocket",["✈️","🛸","🚁","🛰️","🎈"]],
+ ["🌻","the sunflower",["🌷","🌹","🌼","🌸","🌺"]],
+ ["🎸","the guitar",["🎻","🎺","🥁","🎹","🪕"]],
+ ["🦉","the owl",["🦅","🦆","🐧","🦜","🦩"]],
+ ["🍦","the ice cream cone",["🧁","🍰","🍭","🍧","🍨"]],
+ ["⚽","the soccer ball",["🏀","🏈","🎾","⚾","🏐"]],
+ ["🚂","the steam train",["🚆","🚇","🚊","🚃","🚋"]],
+ ["🦋","the butterfly",["🐝","🐞","🦗","🪲","🐛"]],
+ ["🏰","the castle",["🏠","🏯","🗼","🏛️","⛪"]],
+ ["🍓","the strawberry",["🍒","🍎","🍑","🍇","🫐"]],
+ ["🐢","the turtle",["🐸","🦎","🐊","🐍","🦖"]],
+ ["🎩","the top hat",["🧢","👒","🎓","⛑️","🪖"]],
+ ["🌙","the crescent moon",["⭐","☀️","🪐","☄️","🌎"]],
+ ["🍄","the mushroom",["🌰","🥜","🧄","🧅","🥔"]],
+ ["🐙","the octopus",["🦑","🦐","🦀","🐠","🪼"]],
+ ["🔑","the golden key",["🗝️","🔐","🔒","🔓","🚪"]],
+ ["🎈","the red balloon",["🪁","🎏","🎐","🧨","🎆"]],
+ ["🍋","the lemon",["🍊","🍍","🥭","🍌","🍐"]],
+ ["🦩","the flamingo",["🦢","🦚","🦤","🦃","🐓"]],
+ ["⛵","the sailboat",["🚤","🛥️","🚢","🛶","⚓"]],
+ ["🧲","the magnet",["🔋","💡","🔦","🕯️","🧭"]],
+ ["🍩","the donut",["🥯","🥐","🧇","🥞","🍪"]],
+ ["🦔","the hedgehog",["🐿️","🦫","🦦","🦡","🐀"]],
+ ["🎪","the circus tent",["🎡","🎢","🎠","🏕️","⛺"]],
+ ["🍉","the watermelon",["🍈","🥝","🥥","🍏","🥑"]],
+ ["🐳","the whale",["🐬","🦈","🐋","🦭","🐟"]],
+];
+const $ = id => document.getElementById(id);
+const scene=$("scene"), vote=$("vote");
+let playing=false, timeLeft=45, eth=0, combo=1, accepted=0, attempted=0, round=0,
+    target=null, lock=false, lastTick=0, raf=null, goldenDeadline=0;
+let best = parseFloat(localStorage.getItem("poidh-proof-hunt-best")||"0");
+$("best").textContent = best.toFixed(3);
+
+let audio=null;
+function beep(freq,dur,type="sine",vol=0.12){
+  try{
+    audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audio.createOscillator(), g=audio.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime+dur);
+  }catch(e){}
+}
+const shutter=()=>{beep(1800,.05,"square",.06);setTimeout(()=>beep(900,.07,"square",.06),45);};
+const cheer =()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.14,"triangle",.14),i*70));};
+const boo   =()=>{beep(220,.25,"sawtooth",.07);setTimeout(()=>beep(185,.3,"sawtooth",.07),110);};
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function gridSize(){ return round<4?9 : round<10?12 : 16; } // 3x3 -> 3x4 -> 4x4
+
+function newBounty(){
+  round++;
+  const golden = round%5===0;
+  const item = ITEMS[Math.floor(Math.random()*ITEMS.length)];
+  target = item[0];
+  const n = gridSize();
+  // decoys: look-alikes first, then random others, never the target
+  let pool = shuffle([...item[2]]);
+  const others = shuffle(ITEMS.map(i=>i[0]).filter(e=>e!==target && !pool.includes(e)));
+  pool = pool.concat(others).slice(0,n-1);
+  const cells = shuffle([target,...pool]);
+  const cols = n===16?4:3;
+  scene.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  scene.innerHTML="";
+  cells.forEach(e=>{
+    const b=document.createElement("button");
+    b.className="cell"; b.textContent=e; b.setAttribute("aria-label","photograph "+e);
+    b.onclick=()=>shoot(b,e,golden);
+    scene.appendChild(b);
+  });
+  const base = 0.004 + Math.min(round,20)*0.0004;
+  const pay = golden ? base*5 : base;
+  $("bounty").classList.toggle("gold",golden);
+  $("bounty-kind").textContent = golden ? "⭐ golden bounty — expires fast!" : "open bounty #"+(598+round);
+  $("bounty-text").textContent = "Photograph " + item[1];
+  $("bounty-pay").textContent = "+" + pay.toFixed(3) + " ETH";
+  $("bounty").dataset.pay = pay;
+  vote.className=""; vote.innerHTML="";
+  goldenDeadline = golden ? performance.now()+3500 : 0;
+  lock=false;
+}
+
+function flash(){ const f=$("flash"); f.style.transition="none"; f.style.opacity=.85;
+  requestAnimationFrame(()=>{f.style.transition="opacity .25s"; f.style.opacity=0;}); }
+
+function shoot(cell,emoji,golden){
+  if(!playing||lock) return;
+  lock=true; attempted++; shutter(); flash();
+  if(emoji===target){
+    cell.classList.add("hit"); accepted++;
+    const pay=parseFloat($("bounty").dataset.pay)*combo;
+    eth+=pay; combo=Math.min(combo+1,8);
+    vote.className=""; vote.innerHTML=`contributors voting <span class="bar"><i id="vfill"></i></span> ✅ accepted +${pay.toFixed(3)} ETH`;
+    requestAnimationFrame(()=>{const v=$("vfill"); if(v)v.style.width="100%";});
+    cheer();
+  }else{
+    cell.classList.add("miss"); combo=1; timeLeft=Math.max(0,timeLeft-2);
+    vote.className="no"; vote.innerHTML=`contributors voting <span class="bar"><i id="vfill"></i></span> ❌ rejected — wrong pic, −2s`;
+    requestAnimationFrame(()=>{const v=$("vfill"); if(v)v.style.width="100%";});
+    boo();
+    // reveal the real target
+    [...scene.children].forEach(c=>{if(c.textContent===target)c.classList.add("hit");});
+  }
+  hud();
+  setTimeout(()=>{ if(playing) newBounty(); }, 620);
+}
+
+function hud(){
+  $("eth").textContent=eth.toFixed(3);
+  $("combo").textContent="×"+combo;
+  $("claims").textContent=accepted+"/"+attempted;
+}
+
+function rank(e){
+  if(e>=0.30) return "🏆 LEGENDARY CLAIMANT — the board fears your camera";
+  if(e>=0.20) return "🔥 BOUNTY WHALE — contributors vote yes on sight";
+  if(e>=0.12) return "📸 PROOF PRO — clean shots, clean votes";
+  if(e>=0.06) return "🎯 BOUNTY HUNTER — the board knows your name";
+  if(e>0)     return "🌱 FIRST CLAIM FILED — every legend starts somewhere";
+  return "💀 NO PROOF, NO PAY — pic or it didn't happen";
+}
+
+function endGame(){
+  playing=false; cancelAnimationFrame(raf);
+  if(eth>best){best=eth;localStorage.setItem("poidh-proof-hunt-best",String(best));$("best").textContent=best.toFixed(3);}
+  $("ov-title").textContent="⏰ HUNT OVER";
+  $("ov-body").innerHTML=`<p>${accepted} of ${attempted} claims survived the contributor vote.</p>`;
+  const s=$("ov-score"); s.classList.remove("hidden"); s.textContent=eth.toFixed(3)+" ETH";
+  const r=$("ov-rank"); r.classList.remove("hidden"); r.textContent=rank(eth);
+  $("start").textContent="HUNT AGAIN";
+  $("share").classList.remove("hidden");
+  $("overlay").classList.remove("hidden");
+  cheer();
+}
+
+function loop(t){
+  if(!playing) return;
+  const dt=(t-lastTick)/1000; lastTick=t;
+  timeLeft-=dt;
+  if(goldenDeadline && t>goldenDeadline && !lock){
+    // golden bounty expired unclaimed
+    goldenDeadline=0; attempted++; combo=1;
+    vote.className="no"; vote.innerHTML="⭐ golden bounty expired — someone else claimed it";
+    boo(); hud(); lock=true;
+    setTimeout(()=>{if(playing)newBounty();},620);
+  }
+  const pct=Math.max(0,timeLeft/45*100);
+  const fill=$("timefill"); fill.style.width=pct+"%";
+  fill.classList.toggle("low",timeLeft<=10);
+  if(timeLeft<=0){timeLeft=0;endGame();return;}
+  raf=requestAnimationFrame(loop);
+}
+
+$("start").onclick=()=>{
+  eth=0;combo=1;accepted=0;attempted=0;round=0;timeLeft=45;playing=true;lock=false;
+  hud(); $("overlay").classList.add("hidden");
+  newBounty(); lastTick=performance.now();
+  cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+};
+$("share").onclick=async()=>{
+  const txt=`📸 PIC OR IT DIDN'T HAPPEN — I stacked ${eth.toFixed(3)} ETH (${accepted}/${attempted} claims accepted) hunting poidh bounties. ${rank(eth)}`;
+  try{ await navigator.clipboard.writeText(txt); $("share").textContent="copied!"; }
+  catch(e){ $("share").textContent="copy failed"; }
+  setTimeout(()=>$("share").textContent="copy score",1600);
+};
+</script>
+</body>
+</html>
